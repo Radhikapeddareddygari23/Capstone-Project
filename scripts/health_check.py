@@ -3,11 +3,12 @@ Friday AM & Exit Check: Pre-flight and post-deployment health check script.
 Verifies liveness, readiness, and dependencies before live audience demos.
 """
 import sys
+import os
 import json
 import urllib.request
 import urllib.error
 
-BASE_URL = "http://localhost:8000"
+BASE_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 def check_endpoint(name: str, path: str, expected_status: int = 200) -> bool:
     url = f"{BASE_URL}{path}"

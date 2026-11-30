@@ -3,6 +3,7 @@ Friday PM: Opening Night - Live Traffic Simulation Script.
 Simulates real audience/guests placing orders in real time.
 """
 import sys
+import os
 import json
 import random
 import time
@@ -10,7 +11,7 @@ import argparse
 import urllib.request
 import urllib.error
 
-BASE_URL = "http://localhost:8000"
+BASE_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 GUEST_NAMES = [
     "Tech Lead Alex", "Architect Priya", "Engineer Marcus",
