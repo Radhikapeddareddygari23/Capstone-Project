@@ -126,3 +126,16 @@ def test_order_validation_empty_items():
     }
     response = client.post("/api/v1/orders", json=payload)
     assert response.status_code == 422  # Unprocessable Entity
+
+
+def test_pretty_json_formatting():
+    response = client.get("/api/v1/stats")
+    assert response.status_code == 200
+    assert "\n  \"total_orders_received\":" in response.text
+
+
+def test_dashboard_ui():
+    response = client.get("/dashboard")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "Bistro Opening Night" in response.text

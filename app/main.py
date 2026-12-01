@@ -1,11 +1,21 @@
 """
 Main FastAPI application entrypoint.
 """
+import json
 from contextlib import asynccontextmanager
+from typing import Any
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from app.config import settings
-from app.routes import health, menu, orders
+from app.routes import dashboard, health, menu, orders
+
+
+class PrettyJSONResponse(JSONResponse):
+    """Formats JSON responses with line breaks and indentation for browser readability."""
+
+    def render(self, content: Any) -> bytes:
+        return (json.dumps(content, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
 @asynccontextmanager
@@ -24,6 +34,7 @@ app = FastAPI(
     version=settings.APP_VERSION,
     description="Week 1 Capstone Project: Production Restaurant Order Processing API deployed on Kubernetes and AWS.",
     lifespan=lifespan,
+    default_response_class=PrettyJSONResponse,
     docs_url="/docs",
     redoc_url="/redoc"
 )
@@ -38,6 +49,7 @@ app.add_middleware(
 )
 
 # Register route modules
+app.include_router(dashboard.router)
 app.include_router(health.router)
 app.include_router(menu.router)
 app.include_router(orders.router)
@@ -48,6 +60,7 @@ def root():
     return {
         "message": "Welcome to Bistro Opening Night API",
         "version": settings.APP_VERSION,
+        "dashboard": "/dashboard",
         "docs": "/docs",
         "health": "/healthz",
         "story_anchor": settings.STORY_ANCHOR
