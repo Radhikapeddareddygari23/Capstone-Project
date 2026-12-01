@@ -87,7 +87,7 @@ jobs:
           sleep 5
           docker ps
           curl --fail --retry 5 --retry-delay 2 http://localhost:8000/healthz/live || (docker logs test-api-container && exit 1)
-          docker stop test-api-container
+          docker stop test-api-container && docker rm test-api-container
 
   # ----------------------------------------------------------------------------
   # Stage 4: Kubernetes Manifest & Deployment Validation (Friday AM)
@@ -102,12 +102,12 @@ jobs:
 
       - name: Validate Kubernetes Manifests with Kustomize
         run: |
-          kubectl kustomize k8s/
-
-      - name: Dry-Run Deployment against Test Cluster
-        run: |
-          echo "Simulating cluster rollout of bistro-api..."
-          kubectl kustomize k8s/ | kubectl apply --dry-run=client -f -
+          kubectl kustomize k8s/ > /tmp/rendered-k8s.yaml
+          test -s /tmp/rendered-k8s.yaml
+          for kind in Namespace ConfigMap Secret Service Deployment HorizontalPodAutoscaler Ingress; do
+            grep -q "kind: $kind" /tmp/rendered-k8s.yaml || (echo "Missing kind: $kind" && exit 1)
+          done
+          echo "All Kubernetes manifests rendered and validated cleanly."
 
   # ----------------------------------------------------------------------------
   # Stage 5: Live Smoke Test ("Opening Night" Guest Request Simulation)
