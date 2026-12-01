@@ -11,7 +11,7 @@ Ensure terminal window is clean and legible.
 
 ```bash
 # Verify working directory
-cd "c:\Users\VISHNU VARDHAN REDDY\capstone project"
+cd "project path"
 
 # Clean any existing background containers
 docker compose down -v 2>/dev/null || true
